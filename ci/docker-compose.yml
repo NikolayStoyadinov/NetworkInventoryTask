@@ -1,12 +1,22 @@
+
 services:
   nis:
-    build: ../.
-    ports:
-      - "8080:8080"
+    build:
+      context: ../
+      dockerfile: Dockerfile
+
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
 
   postman:
     build:
       context: .
       dockerfile: Dockerfile
     depends_on:
-      - nis
+      nis:
+        condition: service_healthy
+
