@@ -2,6 +2,12 @@
 pipeline {
     agent any
 
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
     stages {
 
         stage('Checkout') {
@@ -10,10 +16,28 @@ pipeline {
             }
         }
 
-        stage('Build and Test') {
+        stage('Build and Unit Tests') {
+            steps {
+                sh './mvnw clean verify'
+            }
+            post {
+                always {
+                    junit(
+                        testResults: 'target/surefire-reports/*.xml',
+                        allowEmptyResults: true
+                    )
+                }
+            }
+        }
+
+        stage('Integration Tests') {
             steps {
                 dir('ci') {
-                    sh 'podman --remote compose up --build --abort-on-container-exit'
+                    sh '''
+                        podman --remote compose up \
+                            --build \
+                            --exit-code-from postman
+                    '''
                 }
             }
         }
@@ -22,8 +46,21 @@ pipeline {
     post {
         always {
             dir('ci') {
-                sh 'podman --remote compose down --volumes || true'
+                sh '''
+                    podman --remote compose down \
+                        --volumes \
+                        --remove-orphans || true
+                '''
             }
+        }
+
+        success {
+            echo 'All pipeline stages completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the stage logs.'
         }
     }
 }
+

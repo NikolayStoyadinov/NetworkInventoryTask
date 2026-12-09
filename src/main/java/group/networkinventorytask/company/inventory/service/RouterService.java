@@ -242,7 +242,7 @@ public class RouterService {
     }
 
 
-    // GET ROUTERS AT SITE
+    // GET ROUTERS AT SITE, INCLUDING EQUIPMENT HIERARCHY
     public List<RouterResponse> getRoutersBySiteId(Long siteId) {
 
         if (!networkSiteRepository.existsById(siteId)) {
@@ -254,7 +254,7 @@ public class RouterService {
                 routerRepository.findByNetworkSiteId(siteId);
 
         return routers.stream()
-                .map(routerMapper::toResponse)
+                .map(router -> getRouterTree(router.getId()))
                 .toList();
     }
 

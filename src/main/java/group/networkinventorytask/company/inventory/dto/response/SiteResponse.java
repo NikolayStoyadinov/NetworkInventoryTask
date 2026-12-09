@@ -4,8 +4,6 @@ package group.networkinventorytask.company.inventory.dto.response;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
-
 public class SiteResponse {
 
     private Long id;
