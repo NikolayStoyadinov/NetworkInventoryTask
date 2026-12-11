@@ -18,7 +18,7 @@ pipeline {
 
         stage('Build and Unit Tests') {
             steps {
-                sh './mvnw clean verify'
+                sh 'bash ./mvnw clean verify'
             }
             post {
                 always {
