@@ -361,10 +361,9 @@ public class RouterServiceTest {
 
     }
 
-    //Get routers of a site
+
     @Test
     void GetRoutersOfSite() {
-
 
         Long siteId = 1L;
 
@@ -388,11 +387,25 @@ public class RouterServiceTest {
         when(routerRepository.findByNetworkSiteId(siteId))
                 .thenReturn(routers);
 
+        // getRouterTree() looks up each router again
+        when(routerRepository.findById(1L))
+                .thenReturn(Optional.of(router1));
+
+        when(routerRepository.findById(2L))
+                .thenReturn(Optional.of(router2));
+
         when(routerMapper.toResponse(router1))
                 .thenReturn(response1);
 
         when(routerMapper.toResponse(router2))
                 .thenReturn(response2);
+
+        // Neither router has shelves
+        when(shelfRepository.findByRouterId(1L))
+                .thenReturn(List.of());
+
+        when(shelfRepository.findByRouterId(2L))
+                .thenReturn(List.of());
 
         List<RouterResponse> result =
                 routerService.getRoutersBySiteId(siteId);
@@ -403,10 +416,14 @@ public class RouterServiceTest {
 
         verify(networkSiteRepository).existsById(siteId);
         verify(routerRepository).findByNetworkSiteId(siteId);
+
+        verify(routerRepository).findById(1L);
+        verify(routerRepository).findById(2L);
+
         verify(routerMapper).toResponse(router1);
         verify(routerMapper).toResponse(router2);
-
     }
+
 
     @Test
     void GetRouterTree() {
